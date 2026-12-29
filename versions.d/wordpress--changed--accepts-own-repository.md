@@ -1,0 +1,1 @@
+- Les mises à jour sont désormais aussi acceptées depuis le dépôt propre de l’extension.
