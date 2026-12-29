@@ -15,10 +15,7 @@ const read = (file) => fs.readFileSync(path.join(PLUGIN, file), 'utf8');
 
 function packagePattern() {
   const src = read('includes/class-gf-updater.php');
-  const prefix = src.match(/PACKAGE_PREFIX = '([^']+)'/)[1];
-  const tail = src.match(/preg_quote\(self::PACKAGE_PREFIX, '#'\) \. '([^']+)\$#'/)[1];
-  const escaped = prefix.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
-  return { src, re: new RegExp(`^${escaped}${tail}$`) };
+  return { src, re: new RegExp(src.match(/PACKAGE_PATH = '#(.+?)#';/)[1]) };
 }
 
 test('rule 6: the update package path is a guestflow-booking asset of a GuestFlow release', () => {
