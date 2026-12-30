@@ -118,7 +118,7 @@ const face = () => card().getAttribute('data-face');
 const type = (label, value) => fireEvent.input(screen.getByLabelText(label), { target: { value } });
 const texts = (selector) => [...document.querySelectorAll(selector)].map((n) => n.textContent);
 
-afterEach(() => { document.body.innerHTML = ''; delete window.GFBooking; window.history.replaceState({}, '', '/'); });
+afterEach(() => { document.body.innerHTML = ''; delete window.GFBooking; window.location.hash = ''; });
 
 test('rule 66: the grey ticket and its « Aperçu du bon » heading are gone; a card with an « Aperçu » pill heads the form', async () => {
   setup();
