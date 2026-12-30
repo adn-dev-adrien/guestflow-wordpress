@@ -5,10 +5,12 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
 import { screen } from '@testing-library/react';
+import { lacksPlugins } from '../../plugins/sdk/testing';
 import { loadBlock } from './wordpressBookingFixtures';
 
 const requireHere = createRequire(import.meta.url);
-const { LEGACY_BACK_LAYOUT, LEGACY_BACK_TEXTS } = requireHere('../../../../server/src/plugins/gift-vouchers/legacyBack');
+const WITHOUT_VOUCHERS = lacksPlugins(['gift-vouchers']);
+const { LEGACY_BACK_LAYOUT, LEGACY_BACK_TEXTS } = WITHOUT_VOUCHERS ? {} : requireHere('../../../../server/src/plugins/gift-vouchers/legacyBack');
 
 const ASSETS = ['assets/voucher-code.js', 'assets/voucher-parts.js', 'assets/voucher-card.js'];
 const VIEW = 'blocks/gift-voucher/view.js';
@@ -34,7 +36,7 @@ function oldVariablesOf(layout) {
   return set;
 }
 
-test('K10 — the legacy layout sets every variable connector 1.26.1’s stylesheet reads, and the legacy texts carry every key it reads', () => {
+test.skipIf(WITHOUT_VOUCHERS)('K10 — the legacy layout sets every variable connector 1.26.1’s stylesheet reads, and the legacy texts carry every key it reads', () => {
   const set = oldVariablesOf(LEGACY_BACK_LAYOUT);
   expect(OLD_STYLESHEET_VARIABLES.filter((name) => !set.has(name))).toEqual([]);
   expect(OLD_TEXT_KEYS.filter((key) => !(key in LEGACY_BACK_TEXTS))).toEqual([]);
@@ -73,7 +75,7 @@ const OLD_GUESTFLOW_BACK = {
   previewQrSvg: '<svg viewBox="0 0 3 3"><path d="M0 0h1v1H0z"/></svg>',
 };
 
-test('K10 — connector 1.27.0 facing a GuestFlow that sends no `design` still draws a back: its words, its steps, its validity, no literal « {lines} »', async () => {
+test.skipIf(WITHOUT_VOUCHERS)('K10 — connector 1.27.0 facing a GuestFlow that sends no `design` still draws a back: its words, its steps, its validity, no literal « {lines} »', async () => {
   window.location.hash = '#campagne=bain-jour';
   document.body.innerHTML = '<div data-gf-gift-voucher></div>';
   const routes = (method, p) => {
@@ -120,7 +122,7 @@ const offerRoutes = (campaign, back, order) => (method, p) => {
 };
 const { layout: _layout, texts: _texts, ...DESIGN_ONLY_BACK } = { ...OLD_GUESTFLOW_BACK, design: { layout: {}, voucherLayout: LEGACY_BACK_LAYOUT, texts: {} } };
 
-test('order A — a back that carries `design` alone (no legacy `layout` / `texts`) is drawn', async () => {
+test.skipIf(WITHOUT_VOUCHERS)('order A — a back that carries `design` alone (no legacy `layout` / `texts`) is drawn', async () => {
   window.location.hash = '#campagne=bain-jour';
   document.body.innerHTML = '<div data-gf-gift-voucher></div>';
   loadBlock(VIEW, { routes: offerRoutes(BATH, DESIGN_ONLY_BACK), assets: ASSETS });
@@ -128,7 +130,7 @@ test('order A — a back that carries `design` alone (no legacy `layout` / `text
   expect(document.querySelector('.gf-card-flip .gf-verso')).toBeTruthy();
 });
 
-test('order B — a stay voucher on the purchase page of an older GuestFlow (no steps sent) says to book the stay, never to choose a slot', async () => {
+test.skipIf(WITHOUT_VOUCHERS)('order B — a stay voucher on the purchase page of an older GuestFlow (no steps sent) says to book the stay, never to choose a slot', async () => {
   window.location.hash = '#campagne=sejour';
   document.body.innerHTML = '<div data-gf-gift-voucher></div>';
   loadBlock(VIEW, { routes: offerRoutes(LODGING, OLD_GUESTFLOW_BACK), assets: ASSETS });
@@ -139,7 +141,7 @@ test('order B — a stay voucher on the purchase page of an older GuestFlow (no 
   expect(text).not.toMatch(/Choisissez votre créneau en ligne/);
 });
 
-test('order B — the voucher shown after payment: a stay voucher of an older GuestFlow keeps the stay steps, a session voucher the slot step', async () => {
+test.skipIf(WITHOUT_VOUCHERS)('order B — the voucher shown after payment: a stay voucher of an older GuestFlow keeps the stay steps, a session voucher the slot step', async () => {
   const order = (kind) => ({
     state: 'active',
     voucher: {

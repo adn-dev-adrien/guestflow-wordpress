@@ -3,6 +3,7 @@
 // turns by itself on a wide block when the buyer types, not on a narrow one (a link turns it there); « Agrandir » opens a dialog that Escape closes; the page after payment
 // shows the same card, back first, with the real code and no « Aperçu » pill.
 import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { lacksPlugins } from '../../plugins/sdk/testing';
 import { loadBlock } from './wordpressBookingFixtures';
 
 const ASSETS = ['assets/voucher-code.js', 'assets/voucher-parts.js', 'assets/voucher-card.js'];
@@ -349,7 +350,7 @@ test('rule 66: in the zoom, Tab and Shift+Tab cycle between the card (it turns) 
   expect(document.activeElement).toBe(close);
 });
 
-test('rule 66: the page\'s amount format is GuestFlow\'s formatEuros, on several amounts', async () => {
+test.skipIf(lacksPlugins(['gift-vouchers']))('rule 66: the page\'s amount format is GuestFlow\'s formatEuros, on several amounts', async () => {
   const { createRequire } = await import('node:module');
   const path = await import('node:path');
   const rules = createRequire(import.meta.url)(path.resolve(__dirname, '../../../../server/src/plugins/gift-vouchers/voucherRules.js'));
@@ -362,7 +363,7 @@ test('rule 66: the page\'s amount format is GuestFlow\'s formatEuros, on several
   expect(GF.cardEuros(2050)).toBe('20,50 €');
 });
 
-test('rule 66: nothing can drift — every custom property the card code derives from the layout is read by the stylesheet, and every one the stylesheet reads is produced', async () => {
+test.skipIf(lacksPlugins(['gift-vouchers']))('rule 66: nothing can drift — every custom property the card code derives from the layout is read by the stylesheet, and every one the stylesheet reads is produced', async () => {
   const fs = await import('node:fs');
   const path = await import('node:path');
   // voucherPdf.js needs pdfkit, which jsdom cannot load: the layout constant is read out of its source and evaluated alone.

@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { screen } from '@testing-library/react';
+import { lacksPlugins } from '../../plugins/sdk/testing';
 import { loadBlock } from './wordpressBookingFixtures';
 
 const PLUGIN = path.resolve(__dirname, '../../../../integrations/wordpress/guestflow-booking');
@@ -42,12 +43,15 @@ test('rule 4 — the group stacks its fields; the postcode and the city share on
   expect(css).toMatch(/@container gf-host \(min-width: 480px\)\s*\{\s*\.gf-gv-postcity\s*\{\s*grid-template-columns:\s*1fr 2fr/);
 });
 
-test('rule 15 — no other form of the site carries the group, and the desk voucher form of the app has none', () => {
+test('rule 15 — no other form of the site carries the group', () => {
   const blocks = path.join(PLUGIN, 'blocks');
   fs.readdirSync(blocks).filter((dir) => dir !== 'gift-voucher').forEach((dir) => {
     const file = path.join(blocks, dir, 'view.js');
     if (fs.existsSync(file)) expect(fs.readFileSync(file, 'utf8')).not.toMatch(/gvBill|gf-gv-billing/);
   });
+});
+
+test.skipIf(lacksPlugins(['gift-vouchers']))('rule 15 — the desk voucher form of the app has none', () => {
   const desk = path.resolve(__dirname, '../../plugins/gift-vouchers');
   const sources = fs.readdirSync(desk).filter((f) => /\.jsx?$/.test(f)).map((f) => fs.readFileSync(path.join(desk, f), 'utf8')).join('\n');
   expect(sources).not.toMatch(/gf-gv-billing|invoiceBilling|billing:/);
