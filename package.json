@@ -1,0 +1,8 @@
+{
+  "name": "guestflow-wordpress",
+  "private": true,
+  "scripts": {
+    "test": "npx --yes https://github.com/adn-dev-adrien/guestFlow/releases/latest/download/guestflow-core-kit.tgz"
+  },
+  "coreReach": 4
+}

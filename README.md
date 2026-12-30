@@ -11,7 +11,8 @@ GPLv2 or later (see `LICENSE`). Installation: `INSTALL.md`.
 | `tests/server/` | `server/src/tests/wordpress-connector/` |
 | `tests/client/` | `client/src/__tests__/wordpress-connector/` |
 
-The tests run inside GuestFlow, against its public API: `node scripts/fetch-plugins.mjs` lays the locked commit,
+`npm test` runs them alone, in the core of the latest GuestFlow release, with no checkout; run it before a pull request is merged. For a core not
+released yet, from a checkout of GuestFlow: `npm run plugin:test -- <this clone>`. In GuestFlow, `node scripts/fetch-plugins.mjs` lays the locked commit,
 `node scripts/fetch-plugins.mjs --local wordpress=<this clone>` lays a working copy.
 
 ## Releasing
