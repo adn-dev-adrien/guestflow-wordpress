@@ -91,6 +91,13 @@ final class GF_Api_Client
         return substr(preg_replace('/[\r\n]+/', ' ', $ua), 0, 512);
     }
 
+    /** What the visitor's browser said it was doing: `missing` for a script, which sends none (specs/site/suspicious-site-requests.md rule 6). */
+    private static function visitor_fetch_site(): string
+    {
+        $site = isset($_SERVER['HTTP_SEC_FETCH_SITE']) ? (string) $_SERVER['HTTP_SEC_FETCH_SITE'] : '';
+        return in_array($site, ['same-origin', 'same-site', 'cross-site', 'none'], true) ? $site : 'missing';
+    }
+
     private function request(string $method, string $path, array $opts = []): array
     {
         $settings = GF_Settings::instance();
@@ -122,6 +129,7 @@ final class GF_Api_Client
                 'X-GuestFlow-Plugin'     => GF_BOOKING_VERSION,
                 'X-GuestFlow-Visitor-IP' => self::visitor_ip($settings->get_trusted_proxies(), $settings->trusts_local_proxies()),
                 'X-GuestFlow-Visitor-UA' => self::visitor_user_agent(),
+                'X-GuestFlow-Visitor-Fetch-Site' => self::visitor_fetch_site(),
             ],
         ];
         if (isset($opts['body'])) {
