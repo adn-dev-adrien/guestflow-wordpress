@@ -1,1 +1,0 @@
-- Les demandes envoyées hors d’un navigateur habituel sont signalées à GuestFlow.
