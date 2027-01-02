@@ -24,3 +24,5 @@ node scripts/publish-plugin.mjs prepare wordpress --repo <this clone>   # then c
 node scripts/publish-plugin.mjs check wordpress --repo <this clone>
 node scripts/publish-plugin.mjs publish wordpress --repo <this clone> --key <registry key> --release-key <release key> [--dry-run]
 ```
+
+Specs: [specs/INDEX.md](specs/INDEX.md). A change that moves a behaviour updates its spec here, in the same pull request.
